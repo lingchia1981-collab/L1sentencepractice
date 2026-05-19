@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 1 Sentences Practice</title>
+    <style>
+        :root {
+            --primary-blue: #004a80;
+            --secondary-green: #11caa0;
+            --pink-accent: #FF69B4; 
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+        }
+        body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; background: #e2e8f0; color: var(--text-dark); padding: 40px 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        .voice-control { background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #cbd5e1; }
+        .voice-control label { font-weight: bold; color: var(--primary-blue); display: block; margin-bottom: 10px; }
+        .status-msg { font-size: 12px; margin-bottom: 5px; font-weight: bold; color: #64748b; }
+        
+        select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 16px; color: var(--text-dark); cursor: pointer; margin-bottom: 15px; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        h1 { text-align: center; color: var(--primary-blue); font-size: 32px; border-bottom: 3px solid var(--pink-accent); padding-bottom: 15px; margin-bottom: 30px; }
+        
+        .practice-set { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px dotted #ffc1dc; }
+        .practice-set:last-child { border-bottom: none; }
+        .set-number { font-weight: bold; color: var(--pink-accent); font-size: 20px; margin-bottom: 10px; display: block; }
+
+        .sentence-item { margin-bottom: 15px; display: flex; align-items: flex-start; gap: 15px; }
+        
+        .play-btn { 
+            background: var(--pink-accent); color: white; border: none; width: 36px; height: 36px; 
+            border-radius: 50%; cursor: pointer; font-size: 16px; transition: all 0.2s; 
+            flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 6px rgba(255, 105, 180, 0.3);
+        }
+        .play-btn:hover { transform: scale(1.1); background-color: #ff4da6; }
+        
+        .btn-after { margin-left: 10px; }
+
+        .content { display: flex; flex-direction: column; flex-grow: 1; }
+        .chinese-line { font-size: 19px; font-weight: bold; color: #000; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+        .pinyin { color: #64748b; font-style: italic; font-size: 15px; margin-bottom: 2px; }
+        .english { color: #475569; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Lesson 1 Sentences Practice</h1>
+
+    <div class="voice-control">
+        <div id="status-msg" class="status-msg">🔄 Loading voice system...</div>
+        <label for="voice-select">🎙️ Voice Selection:</label>
+        <select id="voice-select">
+            <option value="">Preparing voices...</option>
+        </select>
+        <div style="margin-top: 15px;">
+            <label for="speed-range">🐢 Speed Adjustment: <span id="speed-val">0.9x</span></label>
+            <input type="range" id="speed-range" min="0.3" max="2.0" step="0.1" value="0.9">
+        </div>
+    </div>
+
+    <div id="practice-content"></div>
+</div>
+
+<script>
+    const practiceData = [
+        {
+            q: ["請問妳是程小姐嗎? / 請問妳是不是程小姐?", "Qǐngwèn nǐ shì Chéng xiǎojiě ma? / Qǐngwèn nǐ shì bú shì Chéng xiǎojiě?", "May I ask, are you Ms. Cheng? / May I ask if you are Ms. Cheng?"],
+            a: ["是，我是程小姐。", "Shì, wǒ shì Chéng xiǎojiě.", "Yes, I am Ms. Cheng."]
+        },
+        {
+            q: ["請問妳是張小姐嗎? / 請問妳是不是張小姐?", "Qǐngwèn nǐ shì Zhāng xiǎojiě ma? / Qǐngwèn nǐ shì bú shì Zhāng xiǎojiě?", "May I ask, are you Ms. Zhang? / May I ask if you are Ms. Zhang?"],
+            a: ["不是，我不是張小姐，我是程小姐。", "Bú shì, wǒ bú shì Zhāng xiǎojiě, wǒ shì Chéng xiǎojiě.", "No, I am not Ms. Zhang; I am Ms. Cheng."]
+        },
+        {
+            q: ["我姓張，叫伶嘉，妳呢?", "Wǒ xìng Zhāng, jiào Língjiā, nǐ ne?", "My surname is Zhang, and my name is Lingjia. How about you?"],
+            a: ["我姓程，叫美和。", "Wǒ xìng Chéng, jiào Měihé.", "My surname is Cheng, and my name is Meihe."]
+        },
+        {
+            q: ["請問妳的先生姓程嗎? / 請問妳的先生是不是姓程?", "Qǐngwèn nǐ de xiānsheng xìng Chéng ma? / Qǐngwèn nǐ de xiānsheng shì bú shì xìng Chéng?", "May I ask, is your husband's surname Cheng? / May I ask if your husband's surname is Cheng?"],
+            a: ["是，我的先生姓程。 / 是，他姓程。", "Shì, wǒ de xiānsheng xìng Chéng. / Shì, tā xìng Chéng.", "Yes, my husband's surname is Cheng. / Yes, his surname is Cheng."]
+        },
+        {
+            q: ["請問妳的先生姓張嗎? / 請問妳的先生是不是姓張?", "Qǐngwèn nǐ de xiānsheng xìng Zhāng ma? / Qǐngwèn nǐ de xiānsheng shì bú shì xìng Zhāng?", "May I ask, is your husband's surname Zhang? / May I ask if your husband's surname is Zhang?"],
+            a: ["不是，我的先生不姓張，他姓程。 / 不是，他不姓張，他姓程。", "Bú shì, wǒ de xiānsheng bú xìng Zhāng, tā xìng Chéng. / Bú shì, tā bú xìng Zhāng, tā xìng Chéng.", "No, my husband's surname is not Zhang; it's Cheng. / No, his surname is not Zhang; it's Cheng."]
+        },
+        {
+            q: ["請問妳是哪國人?", "Qǐngwèn nǐ shì nǎ guó rén?", "May I ask, what is your nationality?"],
+            a: ["我是日本人。", "Wǒ shì Rìběnrén.", "I am Japanese."]
+        },
+        {
+            q: ["請問妳是美國人嗎? / 請問妳是不是美國人?", "Qǐngwèn nǐ shì Měiguórén ma? / Qǐngwèn nǐ shì bú shì Měiguórén?", "May I ask, are you American? / May I ask if you are American?"],
+            a: ["不是，我不是美國人。", "Bú shì, wǒ bú shì Měiguórén.", "No, I am not American."]
+        },
+        {
+            q: ["請問他喝咖啡嗎? / 請問他喝不喝咖啡?", "Qǐngwèn tā hē kāfēi ma? / Qǐngwèn tā hē bù hē kāfēi?", "May I ask, does he drink coffee? / May I ask whether he drinks coffee?"],
+            a: ["喝，他喝咖啡。 / 不喝，他不喝咖啡。", "Hē, tā hē kāfēi. / Bù hē, tā bù hē kāfēi.", "Yes, he drinks coffee. / No, he doesn't drink coffee."]
+        },
+        {
+            q: ["請問妳要喝烏龍茶嗎? / 請問妳要不要喝烏龍茶?", "Qǐngwèn nǐ yào hē wūlóngchá ma? / Qǐngwèn nǐ yào bú yào hē wūlóngchá?", "May I ask, do you want some Oolong tea? / May I ask whether you want some Oolong tea?"],
+            a: ["要，謝謝你。 / 不要，謝謝你。", "Yào, xièxie nǐ. / Bú yào, xièxie nǐ.", "Yes, please. / No, thank you."]
+        },
+        {
+            q: ["請問妳喜歡台灣嗎? / 請問妳喜歡不喜歡台灣?", "Qǐngwèn nǐ xǐhuān Táiwān ma? / Qǐngwèn nǐ xǐhuān bù xǐhuān Táiwān?", "May I ask, do you like Taiwan? / May I ask whether you like Taiwan?"],
+            a: ["喜歡，我喜歡台灣。 / 不喜歡，我不喜歡台灣。", "Xǐhuān, wǒ xǐhuān Táiwān. / Bù xǐhuān, wǒ bù xǐhuān Táiwān.", "Yes, I like Taiwan. / No, I don't don't like Taiwan."]
+        }
+    ];
+
+    const voiceSelect = document.getElementById('voice-select');
+    const speedRange = document.getElementById('speed-range');
+    const speedValLabel = document.getElementById('speed-val');
+    const statusMsg = document.getElementById('status-msg');
+    const contentDiv = document.getElementById('practice-content');
+    let mandarinVoices = [];
+
+    function populateVoiceList() {
+        const allVoices = window.speechSynthesis.getVoices();
+        // 過濾出台灣或中國的國語語音
+        mandarinVoices = allVoices.filter(v => 
+            (v.lang.includes('zh-TW') || v.lang.includes('zh-CN')) &&
+            !v.name.includes('Hanhan') && !v.name.includes('Hanah')
+        );
+
+        voiceSelect.innerHTML = '';
+        if (mandarinVoices.length === 0) {
+            voiceSelect.innerHTML = '<option value="">No Mandarin voices found.</option>';
+            return;
+        }
+
+        mandarinVoices.forEach((voice, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = voice.name;
+            
+            // 預設選擇 Google 國語 (台灣)
+            if (voice.name.includes('Google 國語') && voice.lang.includes('zh-TW')) {
+                option.selected = true;
+                statusMsg.innerText = "✅ Voice Ready: Google 國語 (台灣)";
+                statusMsg.style.color = "#11caa0";
+            }
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoiceList;
+    }
+    populateVoiceList();
+
+    speedRange.addEventListener('input', () => {
+        speedValLabel.innerText = parseFloat(speedRange.value).toFixed(1) + 'x';
+    });
+
+    function playVoice(text) {
+        window.speechSynthesis.cancel(); 
+        let phoneticText = text.replace(/美和/g, '美合'); 
+        const utterance = new SpeechSynthesisUtterance(phoneticText);
+        const selectedIndex = voiceSelect.value;
+        if (selectedIndex !== "") utterance.voice = mandarinVoices[selectedIndex];
+        utterance.rate = speedRange.value;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function renderContent() {
+        practiceData.forEach((item, index) => {
+            const setDiv = document.createElement('div');
+            setDiv.className = 'practice-set';
+            
+            const renderLine = (text, pinyin, english) => {
+                const parts = text.split(' / ');
+                let chineseHTML = '';
+                
+                parts.forEach((p, i) => {
+                    const shouldPlaceAfter = p.includes('是不是') || p.includes('喝不喝') || p.includes('喜歡不喜歡') || p.includes('要不要');
+                    
+                    if (shouldPlaceAfter) {
+                        chineseHTML += `<span>${p}</span><button class="play-btn btn-after" onclick="playVoice('${p}')">🔊</button>`;
+                    } else {
+                        chineseHTML += `<button class="play-btn" onclick="playVoice('${p}')">🔊</button><span>${p}</span>`;
+                    }
+                    if (i < parts.length - 1) chineseHTML += ' <span style="margin: 0 5px; color: #cbd5e1;">/</span> ';
+                });
+
+                return `
+                    <div class="sentence-item">
+                        <div class="content">
+                            <div class="chinese-line">${chineseHTML}</div>
+                            <div class="pinyin">${pinyin}</div>
+                            <div class="english">${english}</div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            setDiv.innerHTML = `<span class="set-number">${index + 1}.</span>` + 
+                               renderLine(item.q[0], item.q[1], item.q[2]) + 
+                               renderLine(item.a[0], item.a[1], item.a[2]);
+            contentDiv.appendChild(setDiv);
+        });
+    }
+
+    renderContent();
+</script>
+</body>
+</html>
